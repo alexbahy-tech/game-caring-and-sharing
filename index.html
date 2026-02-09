@@ -1,0 +1,1261 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Caring & Sharing - Interactive Learning Game</title>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root {
+  --primary: #FF6B35;
+  --secondary: #004E89;
+  --accent: #FCBF49;
+  --success: #06D6A0;
+  --danger: #EF476F;
+  --dark: #1A1A2E;
+  --light: #F7F7FF;
+  --purple: #7B2CBF;
+  --teal: #0CB7B7;
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+  font-family: 'Nunito', sans-serif;
+  background: var(--dark);
+  color: var(--light);
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+.bg-pattern {
+  position: fixed;
+  inset: 0;
+  background: 
+    radial-gradient(circle at 20% 80%, rgba(255,107,53,0.08) 0%, transparent 50%),
+    radial-gradient(circle at 80% 20%, rgba(123,44,191,0.08) 0%, transparent 50%),
+    radial-gradient(circle at 50% 50%, rgba(12,183,183,0.05) 0%, transparent 60%);
+  z-index: 0;
+}
+
+.game-container {
+  position: relative;
+  z-index: 1;
+  max-width: 1000px;
+  margin: 0 auto;
+  padding: 20px;
+  min-height: 100vh;
+}
+
+/* LANDING PAGE */
+.landing {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 100vh;
+  text-align: center;
+  animation: fadeIn 0.8s ease;
+}
+
+.landing h1 {
+  font-family: 'Fredoka', sans-serif;
+  font-size: 3.5em;
+  background: linear-gradient(135deg, var(--primary), var(--accent), var(--success));
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  margin-bottom: 10px;
+  line-height: 1.1;
+}
+
+.landing .subtitle {
+  font-size: 1.3em;
+  color: rgba(247,247,255,0.7);
+  margin-bottom: 40px;
+}
+
+.landing .emoji-row {
+  font-size: 3em;
+  margin-bottom: 30px;
+  animation: bounce 2s ease infinite;
+}
+
+.mode-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 16px;
+  width: 100%;
+  max-width: 750px;
+  margin-bottom: 30px;
+}
+
+.mode-card {
+  background: rgba(255,255,255,0.05);
+  border: 2px solid rgba(255,255,255,0.1);
+  border-radius: 20px;
+  padding: 24px 16px;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  text-align: center;
+}
+
+.mode-card:hover {
+  transform: translateY(-6px);
+  border-color: var(--primary);
+  background: rgba(255,107,53,0.1);
+  box-shadow: 0 12px 40px rgba(255,107,53,0.2);
+}
+
+.mode-card .icon { font-size: 2.5em; margin-bottom: 10px; }
+.mode-card h3 { font-family: 'Fredoka', sans-serif; font-size: 1.1em; margin-bottom: 6px; color: var(--accent); }
+.mode-card p { font-size: 0.85em; color: rgba(247,247,255,0.6); }
+
+/* HEADER BAR */
+.header-bar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 16px 20px;
+  background: rgba(255,255,255,0.05);
+  border-radius: 16px;
+  margin-bottom: 20px;
+  backdrop-filter: blur(10px);
+  border: 1px solid rgba(255,255,255,0.08);
+}
+
+.header-bar .back-btn {
+  background: none;
+  border: 2px solid rgba(255,255,255,0.2);
+  color: var(--light);
+  padding: 8px 16px;
+  border-radius: 10px;
+  cursor: pointer;
+  font-family: 'Nunito', sans-serif;
+  font-weight: 700;
+  font-size: 0.9em;
+  transition: all 0.2s;
+}
+
+.header-bar .back-btn:hover { border-color: var(--primary); color: var(--primary); }
+
+.score-display {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.score-badge {
+  background: rgba(255,107,53,0.15);
+  border: 1px solid rgba(255,107,53,0.3);
+  padding: 6px 14px;
+  border-radius: 20px;
+  font-weight: 700;
+  color: var(--accent);
+  font-size: 0.95em;
+}
+
+.streak-badge {
+  background: rgba(6,214,160,0.15);
+  border: 1px solid rgba(6,214,160,0.3);
+  padding: 6px 14px;
+  border-radius: 20px;
+  font-weight: 700;
+  color: var(--success);
+  font-size: 0.95em;
+}
+
+/* PROGRESS BAR */
+.progress-wrap {
+  width: 100%;
+  height: 8px;
+  background: rgba(255,255,255,0.1);
+  border-radius: 10px;
+  margin-bottom: 24px;
+  overflow: hidden;
+}
+
+.progress-fill {
+  height: 100%;
+  background: linear-gradient(90deg, var(--primary), var(--accent));
+  border-radius: 10px;
+  transition: width 0.5s ease;
+}
+
+/* QUESTION CARD */
+.question-card {
+  background: rgba(255,255,255,0.04);
+  border: 1px solid rgba(255,255,255,0.08);
+  border-radius: 24px;
+  padding: 32px;
+  margin-bottom: 20px;
+  animation: slideUp 0.4s ease;
+}
+
+.q-category {
+  display: inline-block;
+  padding: 4px 14px;
+  border-radius: 20px;
+  font-size: 0.8em;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  margin-bottom: 14px;
+}
+
+.cat-vocab { background: rgba(123,44,191,0.2); color: #c084fc; }
+.cat-grammar { background: rgba(12,183,183,0.2); color: #5eead4; }
+.cat-reading { background: rgba(255,107,53,0.2); color: #fb923c; }
+.cat-social { background: rgba(239,71,111,0.2); color: #fb7185; }
+.cat-roles { background: rgba(252,191,73,0.2); color: #fbbf24; }
+.cat-listening { background: rgba(6,214,160,0.2); color: #34d399; }
+
+.q-number {
+  font-size: 0.85em;
+  color: rgba(247,247,255,0.4);
+  margin-bottom: 8px;
+}
+
+.q-text {
+  font-family: 'Fredoka', sans-serif;
+  font-size: 1.4em;
+  line-height: 1.4;
+  margin-bottom: 24px;
+  color: var(--light);
+}
+
+.q-context {
+  background: rgba(255,255,255,0.04);
+  border-left: 3px solid var(--teal);
+  padding: 12px 16px;
+  border-radius: 0 12px 12px 0;
+  margin-bottom: 20px;
+  font-size: 0.95em;
+  color: rgba(247,247,255,0.75);
+  font-style: italic;
+}
+
+/* OPTIONS */
+.options-grid {
+  display: grid;
+  gap: 12px;
+}
+
+.option-btn {
+  background: rgba(255,255,255,0.05);
+  border: 2px solid rgba(255,255,255,0.1);
+  color: var(--light);
+  padding: 16px 20px;
+  border-radius: 14px;
+  cursor: pointer;
+  font-family: 'Nunito', sans-serif;
+  font-size: 1em;
+  font-weight: 600;
+  text-align: left;
+  transition: all 0.25s ease;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.option-btn:hover:not(.disabled) {
+  border-color: var(--primary);
+  background: rgba(255,107,53,0.08);
+  transform: translateX(6px);
+}
+
+.option-btn .opt-letter {
+  width: 32px;
+  height: 32px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 10px;
+  background: rgba(255,255,255,0.08);
+  font-weight: 800;
+  font-size: 0.85em;
+  flex-shrink: 0;
+}
+
+.option-btn.correct {
+  border-color: var(--success);
+  background: rgba(6,214,160,0.15);
+  animation: correctPulse 0.5s ease;
+}
+
+.option-btn.correct .opt-letter {
+  background: var(--success);
+  color: var(--dark);
+}
+
+.option-btn.wrong {
+  border-color: var(--danger);
+  background: rgba(239,71,111,0.1);
+  animation: shake 0.4s ease;
+}
+
+.option-btn.wrong .opt-letter {
+  background: var(--danger);
+  color: white;
+}
+
+.option-btn.disabled { pointer-events: none; opacity: 0.6; }
+
+/* MATCH GAME */
+.match-container {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 24px;
+  margin-top: 10px;
+}
+
+.match-col h4 {
+  font-family: 'Fredoka', sans-serif;
+  color: var(--accent);
+  margin-bottom: 12px;
+  font-size: 1em;
+}
+
+.match-item {
+  background: rgba(255,255,255,0.05);
+  border: 2px solid rgba(255,255,255,0.1);
+  padding: 12px 16px;
+  border-radius: 12px;
+  cursor: pointer;
+  font-size: 0.95em;
+  font-weight: 600;
+  transition: all 0.2s ease;
+  margin-bottom: 8px;
+}
+
+.match-item:hover:not(.matched):not(.selected) {
+  border-color: var(--teal);
+  background: rgba(12,183,183,0.1);
+}
+
+.match-item.selected {
+  border-color: var(--primary);
+  background: rgba(255,107,53,0.15);
+  box-shadow: 0 0 15px rgba(255,107,53,0.2);
+}
+
+.match-item.matched {
+  border-color: var(--success);
+  background: rgba(6,214,160,0.1);
+  opacity: 0.7;
+  pointer-events: none;
+}
+
+.match-item.wrong-match {
+  animation: shake 0.4s ease;
+  border-color: var(--danger);
+  background: rgba(239,71,111,0.1);
+}
+
+/* FILL IN BLANK */
+.fill-sentence {
+  font-size: 1.15em;
+  line-height: 1.8;
+  margin-bottom: 20px;
+}
+
+.blank-slot {
+  display: inline-block;
+  min-width: 140px;
+  border-bottom: 3px dashed var(--accent);
+  padding: 2px 8px;
+  margin: 0 4px;
+  color: var(--accent);
+  font-weight: 700;
+}
+
+.word-bank {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 16px;
+}
+
+.word-chip {
+  background: rgba(123,44,191,0.15);
+  border: 2px solid rgba(123,44,191,0.3);
+  padding: 8px 18px;
+  border-radius: 20px;
+  cursor: pointer;
+  font-weight: 700;
+  color: #c084fc;
+  transition: all 0.2s;
+  font-size: 0.95em;
+}
+
+.word-chip:hover:not(.used) {
+  background: rgba(123,44,191,0.3);
+  transform: scale(1.05);
+}
+
+.word-chip.used {
+  opacity: 0.3;
+  pointer-events: none;
+}
+
+/* FEEDBACK */
+.feedback {
+  padding: 20px 24px;
+  border-radius: 16px;
+  margin-top: 16px;
+  animation: slideUp 0.3s ease;
+}
+
+.feedback.correct-fb {
+  background: rgba(6,214,160,0.1);
+  border: 1px solid rgba(6,214,160,0.3);
+}
+
+.feedback.wrong-fb {
+  background: rgba(239,71,111,0.1);
+  border: 1px solid rgba(239,71,111,0.3);
+}
+
+.feedback h4 {
+  font-family: 'Fredoka', sans-serif;
+  font-size: 1.1em;
+  margin-bottom: 6px;
+}
+
+.feedback p {
+  font-size: 0.95em;
+  color: rgba(247,247,255,0.75);
+  line-height: 1.5;
+}
+
+.next-btn {
+  background: linear-gradient(135deg, var(--primary), #ff8a5c);
+  border: none;
+  color: white;
+  padding: 14px 32px;
+  border-radius: 14px;
+  cursor: pointer;
+  font-family: 'Fredoka', sans-serif;
+  font-size: 1.05em;
+  font-weight: 600;
+  margin-top: 16px;
+  transition: all 0.2s;
+  display: inline-block;
+}
+
+.next-btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 25px rgba(255,107,53,0.3);
+}
+
+/* RESULT PAGE */
+.result-page {
+  text-align: center;
+  animation: fadeIn 0.6s ease;
+  padding: 40px 20px;
+}
+
+.result-page .big-emoji { font-size: 5em; margin-bottom: 16px; }
+
+.result-page h2 {
+  font-family: 'Fredoka', sans-serif;
+  font-size: 2.2em;
+  margin-bottom: 8px;
+}
+
+.result-page .result-score {
+  font-size: 3em;
+  font-family: 'Fredoka', sans-serif;
+  background: linear-gradient(135deg, var(--accent), var(--success));
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  margin: 16px 0;
+}
+
+.result-stats {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 16px;
+  max-width: 500px;
+  margin: 24px auto;
+}
+
+.stat-box {
+  background: rgba(255,255,255,0.05);
+  border-radius: 16px;
+  padding: 16px;
+  border: 1px solid rgba(255,255,255,0.08);
+}
+
+.stat-box .stat-num {
+  font-family: 'Fredoka', sans-serif;
+  font-size: 1.8em;
+  color: var(--accent);
+}
+
+.stat-box .stat-label {
+  font-size: 0.8em;
+  color: rgba(247,247,255,0.5);
+  margin-top: 4px;
+}
+
+.btn-row {
+  display: flex;
+  gap: 12px;
+  justify-content: center;
+  margin-top: 24px;
+  flex-wrap: wrap;
+}
+
+.outline-btn {
+  background: none;
+  border: 2px solid rgba(255,255,255,0.2);
+  color: var(--light);
+  padding: 12px 28px;
+  border-radius: 14px;
+  cursor: pointer;
+  font-family: 'Fredoka', sans-serif;
+  font-size: 1em;
+  transition: all 0.2s;
+}
+
+.outline-btn:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+/* SORTING GAME */
+.sorting-area {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  min-height: 60px;
+  padding: 16px;
+  border: 2px dashed rgba(255,255,255,0.15);
+  border-radius: 16px;
+  margin-bottom: 16px;
+  background: rgba(255,255,255,0.02);
+}
+
+.sorting-area.drop-zone { border-color: var(--teal); background: rgba(12,183,183,0.05); }
+
+.sort-chip {
+  background: rgba(252,191,73,0.15);
+  border: 2px solid rgba(252,191,73,0.3);
+  padding: 10px 18px;
+  border-radius: 14px;
+  cursor: grab;
+  font-weight: 700;
+  color: var(--accent);
+  transition: all 0.2s;
+  user-select: none;
+  font-size: 0.9em;
+}
+
+.sort-chip:active { cursor: grabbing; transform: scale(1.05); }
+
+.category-boxes {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+  margin-top: 16px;
+}
+
+.cat-box {
+  background: rgba(255,255,255,0.03);
+  border: 2px solid rgba(255,255,255,0.1);
+  border-radius: 16px;
+  padding: 16px;
+  min-height: 120px;
+}
+
+.cat-box h4 {
+  font-family: 'Fredoka', sans-serif;
+  font-size: 0.95em;
+  margin-bottom: 10px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid rgba(255,255,255,0.1);
+}
+
+.cat-box .items { display: flex; flex-wrap: wrap; gap: 8px; }
+
+.check-btn {
+  background: linear-gradient(135deg, var(--teal), #0ea5a5);
+  border: none;
+  color: white;
+  padding: 12px 28px;
+  border-radius: 14px;
+  cursor: pointer;
+  font-family: 'Fredoka', sans-serif;
+  font-size: 1em;
+  margin-top: 16px;
+  transition: all 0.2s;
+}
+
+.check-btn:hover { transform: translateY(-2px); box-shadow: 0 6px 20px rgba(12,183,183,0.3); }
+
+/* ANIMATIONS */
+@keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+@keyframes slideUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+@keyframes bounce { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-10px); } }
+@keyframes shake { 0%,100% { transform: translateX(0); } 25% { transform: translateX(-8px); } 75% { transform: translateX(8px); } }
+@keyframes correctPulse { 0% { transform: scale(1); } 50% { transform: scale(1.02); } 100% { transform: scale(1); } }
+@keyframes confetti { 0% { transform: translateY(0) rotate(0); opacity: 1; } 100% { transform: translateY(-200px) rotate(720deg); opacity: 0; } }
+
+.confetti-piece {
+  position: fixed;
+  width: 10px;
+  height: 10px;
+  border-radius: 2px;
+  animation: confetti 1.5s ease forwards;
+  z-index: 999;
+}
+
+/* SCROLLBAR */
+::-webkit-scrollbar { width: 6px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.15); border-radius: 3px; }
+
+/* MOBILE */
+@media (max-width: 600px) {
+  .landing h1 { font-size: 2.2em; }
+  .mode-grid { grid-template-columns: 1fr 1fr; }
+  .match-container { grid-template-columns: 1fr; }
+  .category-boxes { grid-template-columns: 1fr; }
+  .result-stats { grid-template-columns: repeat(3, 1fr); }
+  .q-text { font-size: 1.15em; }
+  .question-card { padding: 20px; }
+}
+
+.hidden { display: none !important; }
+
+/* Timer bar for timed challenges */
+.timer-bar {
+  height: 4px;
+  background: rgba(255,255,255,0.1);
+  border-radius: 2px;
+  margin-bottom: 20px;
+  overflow: hidden;
+}
+
+.timer-fill {
+  height: 100%;
+  background: linear-gradient(90deg, var(--success), var(--accent), var(--danger));
+  border-radius: 2px;
+  transition: width 0.1s linear;
+}
+</style>
+</head>
+<body>
+
+<div class="bg-pattern"></div>
+
+<div class="game-container" id="app">
+  <!-- Landing Page -->
+  <div class="landing" id="landing">
+    <div class="emoji-row">🤝 💖 🌍</div>
+    <h1>Caring & Sharing</h1>
+    <p class="subtitle">Interactive English Learning Game — Week 1-2</p>
+    <div class="mode-grid">
+      <div class="mode-card" onclick="startGame('vocab')">
+        <div class="icon">📚</div>
+        <h3>Vocab Challenge</h3>
+        <p>Master charity & social issue words</p>
+      </div>
+      <div class="mode-card" onclick="startGame('grammar')">
+        <div class="icon">✍️</div>
+        <h3>Grammar Quest</h3>
+        <p>Tenses, modals & gerunds</p>
+      </div>
+      <div class="mode-card" onclick="startGame('match')">
+        <div class="icon">🔗</div>
+        <h3>Match & Sort</h3>
+        <p>Match vocab & group roles</p>
+      </div>
+      <div class="mode-card" onclick="startGame('reading')">
+        <div class="icon">📖</div>
+        <h3>Reading Challenge</h3>
+        <p>Comprehension & analysis</p>
+      </div>
+      <div class="mode-card" onclick="startGame('fill')">
+        <div class="icon">🧩</div>
+        <h3>Fill the Blanks</h3>
+        <p>Complete sentences</p>
+      </div>
+      <div class="mode-card" onclick="startGame('all')">
+        <div class="icon">🏆</div>
+        <h3>Ultimate Quiz</h3>
+        <p>All topics mixed — 20 questions!</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Game Area -->
+  <div id="gameArea" class="hidden"></div>
+</div>
+
+<script>
+// ===== QUESTION DATABASE =====
+const QUESTIONS = {
+  vocab: [
+    { type:'mc', category:'vocab', q:'What does "philanthropy" mean?', options:['Love of humanity; charitable giving','A type of philosophy','Study of languages','A business strategy'], answer:0, explain:'Philanthropy comes from Greek "philos" (loving) + "anthropos" (human). It means the desire to promote the welfare of others through generous donations.' },
+    { type:'mc', category:'vocab', q:'Which word means "a person or group that receives help from a charity"?', options:['Volunteer','Beneficiary','Benefactor','Advocate'], answer:1, explain:'A beneficiary is someone who receives benefits/help. A benefactor is the one who GIVES help.' },
+    { type:'mc', category:'vocab', q:'What is the difference between "donate" and "contribute"?', options:['They mean exactly the same thing','Donate is only for money; contribute is broader','Contribute is only for charities','Donate means to receive, contribute means to give'], answer:1, explain:'"Donate" usually refers to giving money or goods freely. "Contribute" is broader — you can contribute time, ideas, skills, or resources.' },
+    { type:'mc', category:'vocab', q:'"NGO" stands for...', options:['National Government Office','Non-Governmental Organization','New Global Operation','National Growth Opportunity'], answer:1, explain:'NGO = Non-Governmental Organization. These are non-profit groups that operate independently from government, like UNICEF, Red Cross, etc.' },
+    { type:'mc', category:'vocab', q:'Which word best describes "a severe lack of food leading to poor health"?', options:['Poverty','Inequality','Malnutrition','Homelessness'], answer:2, explain:'Malnutrition means poor nutrition caused by not having enough food or not eating the right types of food.' },
+    { type:'mc', category:'vocab', q:'What does "empower" mean in a social context?', options:['To give power supply','To make someone feel powerless','To give authority and confidence to act','To control others'], answer:2, explain:'"Empower" means to give someone the authority, confidence, or means to do something — helping them help themselves.' },
+    { type:'mc', category:'vocab', q:'Which word means "raising money for a cause"?', options:['Fundraising','Philanthropy','Welfare','Advocacy'], answer:0, explain:'Fundraising is the organized activity of collecting money for a specific purpose or charity.' },
+    { type:'mc', category:'vocab', q:'"Humanitarian" describes something that is concerned with...', options:['Human anatomy','Reducing suffering and improving lives','Academic research','Government policies'], answer:1, explain:'Humanitarian relates to promoting human welfare, especially in crisis situations. Humanitarian aid helps people affected by disasters.' },
+    { type:'mc', category:'vocab', q:'What does "advocate" mean as a verb?', options:['To advertise a product','To publicly support or recommend a cause','To avoid a problem','To investigate a crime'], answer:1, explain:'To advocate means to publicly support or recommend a particular cause or policy. An advocate speaks up for others.' },
+    { type:'mc', category:'vocab', q:'Which word means "sympathy and concern for others\' suffering"?', options:['Compassion','Competition','Compensation','Composition'], answer:0, explain:'Compassion = "com" (together) + "passion" (suffering). It means feeling concern for others who are suffering and wanting to help.' },
+  ],
+
+  grammar: [
+    { type:'mc', category:'grammar', q:'Choose the correct sentence using Present Simple for facts:', options:['"Many children in Maluku are lacking access to clean water."','"Many children in Maluku lack access to clean water."','"Many children in Maluku will lack access to clean water."','"Many children in Maluku have been lacking access to clean water."'], answer:1, explain:'Present Simple is used for general truths and facts. "lack" (base form) is correct here.' },
+    { type:'mc', category:'grammar', q:'Which sentence correctly uses a modal verb for suggestion?', options:['"We must to help them immediately."','"We should help the elderly in our community."','"We can helps distribute food."','"We might helping the children."'], answer:1, explain:'"Should" is followed by base form of the verb. "We should help" is the correct structure for making suggestions.' },
+    { type:'mc', category:'grammar', q:'Choose the correct gerund usage:', options:['"Donate books is a great idea."','"Donating books is a great way to help."','"To donating books is helpful."','"Donated books is a great idea."'], answer:1, explain:'A gerund (verb + -ing) can be the subject of a sentence. "Donating books IS a great way to help."' },
+    { type:'mc', category:'grammar', q:'Which sentence correctly uses Future Simple for planning?', options:['"We will organize a charity event next month."','"We will organizing a charity event."','"We going to will organize."','"We will to organize a charity event."'], answer:0, explain:'Future Simple: will + base verb. "We will organize a charity event next month" is correct for stating plans.' },
+    { type:'mc', category:'grammar', q:'"We _____ distribute food packages to 50 families." — Which modal shows ability?', options:['should','can','must','ought to'], answer:1, explain:'"Can" expresses ability/possibility. "We can distribute" = we are able to distribute.' },
+    { type:'mc', category:'grammar', q:'Identify the correct sentence:', options:['"Volunteering in hospitals are rewarding."','"Volunteering in hospitals is rewarding."','"Volunteer in hospitals is rewarding."','"Volunteering in hospitals were rewarding."'], answer:1, explain:'A gerund phrase as subject takes a singular verb. "Volunteering in hospitals IS rewarding."' },
+    { type:'mc', category:'grammar', q:'"_____ books to children helps improve literacy." Fill in with a gerund:', options:['Read','Reading','To read','Reads'], answer:1, explain:'As a subject, we use the gerund form: "Reading books to children helps improve literacy."' },
+    { type:'mc', category:'grammar', q:'Which sentence uses "could" correctly for a suggestion?', options:['"We could visits the orphanage."','"We could visit the orphanage this weekend."','"We could to visit the orphanage."','"We could visiting the orphanage."'], answer:1, explain:'"Could" + base verb. "We could visit" expresses a polite suggestion or possibility.' },
+    { type:'mc', category:'grammar', q:'"The number of homeless people _____ every year." Choose correct Present Simple:', options:['are increasing','increase','increases','will increase'], answer:2, explain:'"The number of" takes a singular verb in Present Simple for facts: "increases".' },
+    { type:'mc', category:'grammar', q:'"They _____ a community service program next semester."', options:['are going to launch','going to launch','will launching','is going to launch'], answer:0, explain:'"Are going to + base verb" for planned future actions. "They are going to launch" is correct.' },
+  ],
+
+  match: [
+    { type:'match', category:'roles',
+      q:'Match each group role with its responsibility:',
+      left:['Project Leader','Financial Manager','Communication Officer','Documentation Officer','Community Liaison'],
+      right:['Leads team & makes decisions','Manages budget & expenses','Handles PR & presentations','Records activities & reports','Connects with local community'],
+      pairs:[[0,0],[1,1],[2,2],[3,3],[4,4]]
+    },
+    { type:'match', category:'vocab',
+      q:'Match the charity vocabulary with definitions:',
+      left:['Donation','Beneficiary','Volunteer','Welfare','Advocacy'],
+      right:['Something given to charity','Person receiving help','Unpaid helper','Health & happiness of people','Public support for a cause'],
+      pairs:[[0,0],[1,1],[2,2],[3,3],[4,4]]
+    },
+    { type:'match', category:'social',
+      q:'Match social issues with their descriptions:',
+      left:['Poverty','Education gap','Malnutrition','Homelessness','Inequality'],
+      right:['Lack of money for basic needs','Unequal access to learning','Poor diet & lack of food','No permanent shelter','Unfair distribution of resources'],
+      pairs:[[0,0],[1,1],[2,2],[3,3],[4,4]]
+    },
+    { type:'match', category:'vocab',
+      q:'Match the action verbs with their meanings:',
+      left:['Contribute','Distribute','Empower','Assist','Advocate'],
+      right:['Give resources to help','Share/spread to many people','Give confidence & strength','Help/support someone','Speak in favor of a cause'],
+      pairs:[[0,0],[1,1],[2,2],[3,3],[4,4]]
+    },
+  ],
+
+  reading: [
+    { type:'mc', category:'reading',
+      q:'A charity\'s annual report states: "In 2024, we distributed 10,000 books to 50 schools, benefiting over 8,000 students." What can we infer?',
+      options:['Each school received exactly 200 books','The average is 200 books per school and 160 students per school','All 8,000 students can now read English','The charity only works with schools'],
+      answer:1, explain:'From the numbers: 10,000 ÷ 50 = 200 books/school average. 8,000 ÷ 50 = 160 students/school average. The others are assumptions not supported by the text.' },
+    { type:'mc', category:'reading',
+      q:'Read: "UNICEF reports that 1 in 6 children worldwide lives in extreme poverty." What type of text is this?',
+      options:['Opinion article','Statistical fact/report','Personal narrative','Fiction'],
+      answer:1, explain:'This presents a specific statistic from a credible organization (UNICEF), making it a statistical fact or report.' },
+    { type:'mc', category:'reading',
+      q:'Which is the best research question for studying social problems in Maluku Tengah?',
+      options:['"Why is Indonesia poor?"','"What are the main social challenges faced by communities in Maluku Tengah?"','"Do people in Maluku like charity?"','"Is Maluku a good place?"'],
+      answer:1, explain:'Good research questions are specific, open-ended, and focused. Option B is specific to Maluku Tengah and asks about identifiable social challenges.' },
+    { type:'mc', category:'reading',
+      q:'When writing a 200-word summary of a case study, you should:', options:['Copy the first 200 words of the original','Include every detail from the original','Identify main ideas and restate them in your own words','Only write your personal opinion'],
+      answer:2, explain:'A good summary captures the main ideas and restates them concisely in your own words, not copying or adding personal opinions.' },
+    { type:'mc', category:'reading',
+      q:'"Save the Children provides emergency education kits to children displaced by natural disasters." What is the main purpose?',
+      options:['To replace formal schools permanently','To ensure displaced children can continue learning','To give children toys','To train teachers'],
+      answer:1, explain:'Emergency education kits are designed to provide learning continuity for children displaced by disasters.' },
+    { type:'mc', category:'reading',
+      q:'A reading log should include:', options:['Only the title of the article','Title, source, date read, key points, and new vocabulary','Only your opinion of the article','A full translation to Indonesian'],
+      answer:1, explain:'A comprehensive reading log includes bibliographic info (title, source, date) plus your notes on key points and new vocabulary learned.' },
+  ],
+
+  fill: [
+    { type:'fill', category:'vocab',
+      q:'Complete the sentences with the correct words:',
+      sentences:[
+        'The Red Cross is a well-known international ___ that helps disaster victims.',
+        'We need more ___ to help at the charity event this weekend.',
+        'The main ___ of this program are orphaned children in Maluku.'
+      ],
+      blanks:['NGO','volunteers','beneficiaries'],
+      wordBank:['volunteers','beneficiaries','NGO','donations','advocates'],
+      explain:'NGO (Non-Governmental Organization) like Red Cross; volunteers give unpaid help; beneficiaries are those who receive help.'
+    },
+    { type:'fill', category:'grammar',
+      q:'Complete with the correct verb form:',
+      sentences:[
+        '___ food to the homeless is an act of compassion.',
+        'We ___ organize a fundraising event next Friday.',
+        'Many families in rural areas ___ access to healthcare.'
+      ],
+      blanks:['Distributing','will','lack'],
+      wordBank:['Distributing','will','lack','distribute','lacked'],
+      explain:'Gerund as subject (Distributing); Future Simple (will + base); Present Simple for facts (lack).'
+    },
+    { type:'fill', category:'social',
+      q:'Fill in the social issues vocabulary:',
+      sentences:[
+        '___ means an unfair difference between groups of people.',
+        'Children suffering from ___ need proper food and nutrition.',
+        'Giving people skills and confidence is called ___.'
+      ],
+      blanks:['Inequality','malnutrition','empowerment'],
+      wordBank:['empowerment','Inequality','poverty','malnutrition','welfare'],
+      explain:'Inequality = unfair difference; malnutrition = poor nutrition; empowerment = giving confidence/ability to act.'
+    },
+    { type:'fill', category:'grammar',
+      q:'Use the correct modal verbs:',
+      sentences:[
+        'We ___ help the elderly in our neighborhood. (suggestion)',
+        'Students ___ donate books they no longer need. (ability)',
+        'The government ___ provide better healthcare. (obligation)'
+      ],
+      blanks:['should','can','must'],
+      wordBank:['can','must','should','might','could'],
+      explain:'Should = suggestion; Can = ability; Must = strong obligation/necessity.'
+    },
+  ]
+};
+
+// ===== GAME STATE =====
+let state = {
+  mode: '',
+  questions: [],
+  currentQ: 0,
+  score: 0,
+  streak: 0,
+  maxStreak: 0,
+  answered: false,
+  matchState: null,
+  fillState: null,
+  startTime: 0,
+  correct: 0,
+  wrong: 0,
+};
+
+// ===== UTILITY =====
+function shuffle(arr) {
+  const a = [...arr];
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+function showConfetti() {
+  const colors = ['#FF6B35','#FCBF49','#06D6A0','#7B2CBF','#0CB7B7','#EF476F'];
+  for (let i = 0; i < 20; i++) {
+    const el = document.createElement('div');
+    el.className = 'confetti-piece';
+    el.style.left = Math.random() * 100 + 'vw';
+    el.style.top = (60 + Math.random() * 30) + 'vh';
+    el.style.background = colors[Math.floor(Math.random() * colors.length)];
+    el.style.animationDelay = Math.random() * 0.5 + 's';
+    el.style.borderRadius = Math.random() > 0.5 ? '50%' : '2px';
+    document.body.appendChild(el);
+    setTimeout(() => el.remove(), 2000);
+  }
+}
+
+// ===== START GAME =====
+function startGame(mode) {
+  state.mode = mode;
+  state.currentQ = 0;
+  state.score = 0;
+  state.streak = 0;
+  state.maxStreak = 0;
+  state.correct = 0;
+  state.wrong = 0;
+  state.startTime = Date.now();
+
+  if (mode === 'all') {
+    let pool = [];
+    Object.keys(QUESTIONS).forEach(k => pool.push(...QUESTIONS[k]));
+    state.questions = shuffle(pool).slice(0, 20);
+  } else if (mode === 'match') {
+    state.questions = shuffle(QUESTIONS.match);
+  } else if (mode === 'fill') {
+    state.questions = shuffle(QUESTIONS.fill);
+  } else {
+    state.questions = shuffle(QUESTIONS[mode] || []);
+  }
+
+  document.getElementById('landing').classList.add('hidden');
+  document.getElementById('gameArea').classList.remove('hidden');
+  renderQuestion();
+}
+
+function goHome() {
+  document.getElementById('landing').classList.remove('hidden');
+  document.getElementById('gameArea').classList.add('hidden');
+  document.getElementById('landing').style.animation = 'none';
+  document.getElementById('landing').offsetHeight;
+  document.getElementById('landing').style.animation = 'fadeIn 0.5s ease';
+}
+
+// ===== RENDER =====
+function renderQuestion() {
+  const area = document.getElementById('gameArea');
+  if (state.currentQ >= state.questions.length) {
+    renderResults();
+    return;
+  }
+
+  const q = state.questions[state.currentQ];
+  state.answered = false;
+
+  const progress = ((state.currentQ) / state.questions.length * 100).toFixed(0);
+
+  let catClass = 'cat-vocab';
+  let catLabel = q.category.charAt(0).toUpperCase() + q.category.slice(1);
+  if (q.category === 'grammar') catClass = 'cat-grammar';
+  if (q.category === 'reading') catClass = 'cat-reading';
+  if (q.category === 'social') catClass = 'cat-social';
+  if (q.category === 'roles') catClass = 'cat-roles';
+  if (q.category === 'listening') catClass = 'cat-listening';
+
+  let contentHTML = '';
+
+  if (q.type === 'mc') {
+    contentHTML = renderMC(q, catClass, catLabel);
+  } else if (q.type === 'match') {
+    contentHTML = renderMatch(q, catClass, catLabel);
+  } else if (q.type === 'fill') {
+    contentHTML = renderFill(q, catClass, catLabel);
+  }
+
+  area.innerHTML = `
+    <div class="header-bar">
+      <button class="back-btn" onclick="goHome()">← Menu</button>
+      <div class="score-display">
+        <div class="streak-badge">🔥 ${state.streak}</div>
+        <div class="score-badge">⭐ ${state.score}</div>
+      </div>
+    </div>
+    <div class="progress-wrap"><div class="progress-fill" style="width:${progress}%"></div></div>
+    ${contentHTML}
+  `;
+
+  if (q.type === 'match') initMatch(q);
+  if (q.type === 'fill') initFill(q);
+}
+
+// ===== MULTIPLE CHOICE =====
+function renderMC(q, catClass, catLabel) {
+  const letters = ['A','B','C','D'];
+  const optionsHTML = q.options.map((opt, i) =>
+    `<button class="option-btn" onclick="checkMC(${i}, ${q.answer})" id="opt${i}">
+      <span class="opt-letter">${letters[i]}</span>
+      <span>${opt}</span>
+    </button>`
+  ).join('');
+
+  return `
+    <div class="question-card">
+      <span class="q-category ${catClass}">${catLabel}</span>
+      <div class="q-number">Question ${state.currentQ + 1} of ${state.questions.length}</div>
+      <div class="q-text">${q.q}</div>
+      <div class="options-grid">${optionsHTML}</div>
+      <div id="feedback"></div>
+    </div>
+  `;
+}
+
+function checkMC(selected, correct) {
+  if (state.answered) return;
+  state.answered = true;
+
+  const opts = document.querySelectorAll('.option-btn');
+  opts.forEach((o, i) => {
+    o.classList.add('disabled');
+    if (i === correct) o.classList.add('correct');
+    if (i === selected && i !== correct) o.classList.add('wrong');
+  });
+
+  const q = state.questions[state.currentQ];
+  const isCorrect = selected === correct;
+
+  if (isCorrect) {
+    state.score += 10 + state.streak * 2;
+    state.streak++;
+    state.correct++;
+    if (state.streak > state.maxStreak) state.maxStreak = state.streak;
+    showConfetti();
+  } else {
+    state.streak = 0;
+    state.wrong++;
+  }
+
+  document.getElementById('feedback').innerHTML = `
+    <div class="feedback ${isCorrect ? 'correct-fb' : 'wrong-fb'}">
+      <h4>${isCorrect ? '✅ Correct!' : '❌ Not quite!'}</h4>
+      <p>${q.explain}</p>
+      <button class="next-btn" onclick="nextQuestion()">Next →</button>
+    </div>
+  `;
+
+  // Update score display
+  document.querySelector('.score-badge').textContent = `⭐ ${state.score}`;
+  document.querySelector('.streak-badge').textContent = `🔥 ${state.streak}`;
+}
+
+// ===== MATCHING =====
+function renderMatch(q, catClass, catLabel) {
+  return `
+    <div class="question-card">
+      <span class="q-category ${catClass}">${catLabel}</span>
+      <div class="q-number">Question ${state.currentQ + 1} of ${state.questions.length}</div>
+      <div class="q-text">${q.q}</div>
+      <div class="match-container">
+        <div class="match-col">
+          <h4>Terms</h4>
+          <div id="matchLeft"></div>
+        </div>
+        <div class="match-col">
+          <h4>Definitions</h4>
+          <div id="matchRight"></div>
+        </div>
+      </div>
+      <div id="matchStatus" style="text-align:center;margin-top:12px;color:rgba(247,247,255,0.5);font-size:0.9em;">Click a term, then click its matching definition</div>
+      <div id="feedback"></div>
+    </div>
+  `;
+}
+
+function initMatch(q) {
+  const rightShuffled = shuffle(q.right.map((r, i) => ({ text: r, origIdx: i })));
+
+  state.matchState = {
+    pairs: q.pairs,
+    selectedLeft: null,
+    matched: [],
+    rightOrder: rightShuffled,
+    totalPairs: q.pairs.length,
+  };
+
+  const leftDiv = document.getElementById('matchLeft');
+  const rightDiv = document.getElementById('matchRight');
+
+  q.left.forEach((item, i) => {
+    leftDiv.innerHTML += `<div class="match-item" id="ml${i}" onclick="matchClick('left',${i})">${item}</div>`;
+  });
+
+  rightShuffled.forEach((item, i) => {
+    rightDiv.innerHTML += `<div class="match-item" id="mr${i}" onclick="matchClick('right',${i})">${item.text}</div>`;
+  });
+}
+
+function matchClick(side, idx) {
+  const ms = state.matchState;
+
+  if (side === 'left') {
+    // Deselect previous
+    document.querySelectorAll('#matchLeft .match-item').forEach(el => el.classList.remove('selected'));
+    document.getElementById(`ml${idx}`).classList.add('selected');
+    ms.selectedLeft = idx;
+    document.getElementById('matchStatus').textContent = 'Now click the matching definition →';
+  } else if (side === 'right' && ms.selectedLeft !== null) {
+    const rightOrigIdx = ms.rightOrder[idx].origIdx;
+    const correctPair = ms.pairs.find(p => p[0] === ms.selectedLeft);
+
+    if (correctPair && correctPair[1] === rightOrigIdx) {
+      // Correct match
+      document.getElementById(`ml${ms.selectedLeft}`).classList.remove('selected');
+      document.getElementById(`ml${ms.selectedLeft}`).classList.add('matched');
+      document.getElementById(`mr${idx}`).classList.add('matched');
+      ms.matched.push(ms.selectedLeft);
+      ms.selectedLeft = null;
+
+      if (ms.matched.length === ms.totalPairs) {
+        // All matched!
+        state.score += 20 + state.streak * 2;
+        state.streak++;
+        state.correct++;
+        if (state.streak > state.maxStreak) state.maxStreak = state.streak;
+        showConfetti();
+
+        const q = state.questions[state.currentQ];
+        document.getElementById('matchStatus').textContent = '';
+        document.getElementById('feedback').innerHTML = `
+          <div class="feedback correct-fb">
+            <h4>🎉 All Matched!</h4>
+            <p>Great job matching all the terms correctly!</p>
+            <button class="next-btn" onclick="nextQuestion()">Next →</button>
+          </div>
+        `;
+      } else {
+        document.getElementById('matchStatus').textContent = `✅ Matched! (${ms.matched.length}/${ms.totalPairs})`;
+      }
+    } else {
+      // Wrong match
+      const el = document.getElementById(`mr${idx}`);
+      el.classList.add('wrong-match');
+      setTimeout(() => el.classList.remove('wrong-match'), 500);
+      document.getElementById('matchStatus').textContent = '❌ Try again — click the correct definition';
+    }
+  }
+}
+
+// ===== FILL IN BLANKS =====
+function renderFill(q, catClass, catLabel) {
+  return `
+    <div class="question-card">
+      <span class="q-category ${catClass}">${catLabel}</span>
+      <div class="q-number">Question ${state.currentQ + 1} of ${state.questions.length}</div>
+      <div class="q-text">${q.q}</div>
+      <div id="fillSentences"></div>
+      <div class="word-bank" id="wordBank"></div>
+      <div style="margin-top:16px">
+        <button class="check-btn" id="checkFillBtn" onclick="checkFill()" style="display:none">Check Answers ✓</button>
+      </div>
+      <div id="feedback"></div>
+    </div>
+  `;
+}
+
+function initFill(q) {
+  state.fillState = {
+    blanks: q.blanks,
+    filled: new Array(q.blanks.length).fill(null),
+    currentBlank: 0,
+  };
+
+  const sentDiv = document.getElementById('fillSentences');
+  q.sentences.forEach((sent, i) => {
+    const parts = sent.split('___');
+    sentDiv.innerHTML += `
+      <div class="fill-sentence" style="margin-bottom:12px;">
+        ${i + 1}. ${parts[0]}<span class="blank-slot" id="blank${i}">${i + 1 === 1 ? '???' : '???'}</span>${parts[1] || ''}
+      </div>
+    `;
+  });
+
+  const bankDiv = document.getElementById('wordBank');
+  const shuffledBank = shuffle(q.wordBank);
+  shuffledBank.forEach((word, i) => {
+    bankDiv.innerHTML += `<span class="word-chip" id="wc${i}" onclick="fillWord(${i},'${word.replace(/'/g, "\\'")}')">${word}</span>`;
+  });
+}
+
+function fillWord(chipIdx, word) {
+  const fs = state.fillState;
+  if (fs.currentBlank >= fs.blanks.length) return;
+
+  fs.filled[fs.currentBlank] = word;
+  document.getElementById(`blank${fs.currentBlank}`).textContent = word;
+  document.getElementById(`blank${fs.currentBlank}`).style.borderColor = 'var(--teal)';
+  document.getElementById(`wc${chipIdx}`).classList.add('used');
+  fs.currentBlank++;
+
+  if (fs.currentBlank >= fs.blanks.length) {
+    document.getElementById('checkFillBtn').style.display = 'inline-block';
+  }
+}
+
+function checkFill() {
+  const fs = state.fillState;
+  const q = state.questions[state.currentQ];
+  let allCorrect = true;
+
+  fs.filled.forEach((word, i) => {
+    const blankEl = document.getElementById(`blank${i}`);
+    if (word === fs.blanks[i]) {
+      blankEl.style.borderColor = 'var(--success)';
+      blankEl.style.color = 'var(--success)';
+    } else {
+      blankEl.style.borderColor = 'var(--danger)';
+      blankEl.style.color = 'var(--danger)';
+      allCorrect = false;
+    }
+  });
+
+  if (allCorrect) {
+    state.score += 15 + state.streak * 2;
+    state.streak++;
+    state.correct++;
+    if (state.streak > state.maxStreak) state.maxStreak = state.streak;
+    showConfetti();
+  } else {
+    state.streak = 0;
+    state.wrong++;
+  }
+
+  // Show correct answers if wrong
+  let correctText = '';
+  if (!allCorrect) {
+    correctText = '<br><strong>Correct answers:</strong> ' + q.blanks.join(', ');
+  }
+
+  document.getElementById('checkFillBtn').style.display = 'none';
+  document.getElementById('feedback').innerHTML = `
+    <div class="feedback ${allCorrect ? 'correct-fb' : 'wrong-fb'}">
+      <h4>${allCorrect ? '✅ Perfect!' : '❌ Not all correct'}</h4>
+      <p>${q.explain}${correctText}</p>
+      <button class="next-btn" onclick="nextQuestion()">Next →</button>
+    </div>
+  `;
+  state.answered = true;
+}
+
+// ===== NAVIGATION =====
+function nextQuestion() {
+  state.currentQ++;
+  renderQuestion();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+// ===== RESULTS =====
+function renderResults() {
+  const area = document.getElementById('gameArea');
+  const elapsed = Math.floor((Date.now() - state.startTime) / 1000);
+  const mins = Math.floor(elapsed / 60);
+  const secs = elapsed % 60;
+  const total = state.questions.length;
+  const pct = Math.round((state.correct / total) * 100);
+
+  let emoji, title, message;
+  if (pct >= 90) { emoji = '🏆'; title = 'Outstanding!'; message = 'You really mastered this material!'; }
+  else if (pct >= 70) { emoji = '🌟'; title = 'Great Job!'; message = 'Strong performance — keep it up!'; }
+  else if (pct >= 50) { emoji = '💪'; title = 'Good Effort!'; message = 'Review the topics you missed and try again!'; }
+  else { emoji = '📚'; title = 'Keep Learning!'; message = 'Practice makes perfect — review the material and try again!'; }
+
+  showConfetti();
+  setTimeout(showConfetti, 500);
+
+  area.innerHTML = `
+    <div class="result-page">
+      <div class="big-emoji">${emoji}</div>
+      <h2>${title}</h2>
+      <p style="color:rgba(247,247,255,0.6);margin-top:4px;">${message}</p>
+      <div class="result-score">${state.score} pts</div>
+      <div class="result-stats">
+        <div class="stat-box">
+          <div class="stat-num">${state.correct}/${total}</div>
+          <div class="stat-label">Correct</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-num">${pct}%</div>
+          <div class="stat-label">Accuracy</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-num">🔥 ${state.maxStreak}</div>
+          <div class="stat-label">Best Streak</div>
+        </div>
+      </div>
+      <p style="color:rgba(247,247,255,0.4);font-size:0.9em;margin-top:8px;">⏱ Completed in ${mins}m ${secs}s</p>
+      <div class="btn-row">
+        <button class="next-btn" onclick="startGame('${state.mode}')">Play Again 🔄</button>
+        <button class="outline-btn" onclick="goHome()">← Main Menu</button>
+      </div>
+    </div>
+  `;
+}
+</script>
+</body>
+</html>
